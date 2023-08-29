@@ -23,4 +23,5 @@ Route::controller(AuthController::class)->prefix('auth')->group(function(){
     Route::post('login', 'Login');
     Route::post('register', 'Register');
     Route::post('logout', 'Logout');
+    Route::post('refresh-token', 'UserIsLoggedIn');
 });
