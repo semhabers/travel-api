@@ -15,12 +15,12 @@ return new class extends Migration
         Schema::create('images', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('filename');
-            $table->foreignUuid('step_id')->constrained()->onDelete('cascade');
+            $table->foreignUuid('step_id')->nullable()->constrained()->onDelete('cascade');
             $table->timestamps();
         });
 
         Schema::table('journeys', function(Blueprint $table){
-            $table->foreignUuid( 'image_id')->references('id')->on('images')->onDelete('cascade');
+            $table->foreignUuid( 'image_id')->nullable()->references('id')->on('images')->onDelete('cascade');
         });
     }
 

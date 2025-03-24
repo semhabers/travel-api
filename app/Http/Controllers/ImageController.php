@@ -2,12 +2,45 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\ImageNotStoredException;
 use App\Models\Image;
 use App\Http\Requests\StoreImageRequest;
 use App\Http\Requests\UpdateImageRequest;
+use Illuminate\Http\Request;
 
 class ImageController extends Controller
 {
+    public function createImage(Request $request): Image
+    {
+        $request->validate([
+            'image' => 'image|mimes:jpeg,jpg,png'
+        ]);
+
+        if($request->hasFile('image'))
+        {
+            $filename = 'journey_' . time() . '.' . $request->file('image')->getClientOriginalExtension();
+
+            $path = $request->file('image')->storeAs('images', $filename, 'public');
+
+            if($path)
+            {
+
+                $image_props = [
+                    "filename" => $path,
+                    "step_id" => $request->step_id !== "" || $request->step_id !== null ? $request->step_id : null
+                ];
+
+                $image = new Image($image_props);
+
+                $image->save();
+                $image->refresh();
+
+                return $image;
+            }
+        }
+        throw new ImageNotStoredException("Image could not be saved");
+    }
+
     /**
      * Display a listing of the resource.
      */

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\JourneyController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -24,4 +25,8 @@ Route::controller(AuthController::class)->prefix('auth')->group(function(){
     Route::post('register', 'Register');
     Route::post('logout', 'Logout');
     Route::get('is-authenticated', 'UserIsLoggedIn');
+});
+
+Route::middleware('auth:sanctum')->controller(JourneyController::class)->prefix('journey')->group(function(){
+    Route::post('', 'create');
 });

@@ -21,11 +21,23 @@ class Journey extends Model
     use HasFactory;
     use HasUuids;
     protected  $fillable = ['name', 'description'];
+    protected $guarded = ['id', 'created_at', 'updated_at'];
 
     public static function booted(): void {
         static::creating(function ($model) {
             $model->id = Str::uuid();
+            $model->user_id = \Auth::user()->id;
         });
+    }
+
+    public function StartDate(): \DateTime{
+        $firstStep = $this->Steps()->orderBy('eventDayTime')->first();
+        return $firstStep->eventDayTime;
+    }
+
+    public function EndDate(): \DateTime{
+        $firstStep = $this->Steps()->orderBy('eventDayTime', 'desc')->first();
+        return $firstStep->eventDayTime;
     }
 
     public function Steps(): HasMany {
@@ -36,7 +48,7 @@ class Journey extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function Image(): HasOne{
-        return $this->hasOne(Image::class);
+    public function Image(): BelongsTo{
+        return $this->belongsTo(Image::class, 'image_id');
     }
 }
